@@ -21,6 +21,7 @@ table{width:100%;border-collapse:collapse}
 td,th{padding:5px 8px;text-align:left;border-bottom:1px solid #2b313d;white-space:nowrap}
 th{color:var(--m);font-weight:500}
 svg{vertical-align:middle}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto}.sg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;padding:12px 12px 80px}@media(max-width:760px){.sg{grid-template-columns:1fr}}.cn{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;z-index:11}.cn button{padding:12px 18px;font-weight:700;box-shadow:0 2px 8px #000a}
 .bad{color:#ff6b6b}.good{color:#5fd38d}.m{color:var(--m)}
 </style></head><body><div id="app"></div>
 <script>
@@ -49,13 +50,13 @@ const COL=[["#1a1a1a","#00d2be","#00d2be"],["#dc0000","#ffffff","#dc0000"],["#1e
 const tc=n=>COL[TD.findIndex(x=>x[0]===n)]||COL[1];
 const car=(c,w=96)=>`<svg viewBox="0 0 120 40" width="${w}" aria-hidden="true"><rect x="8" y="14" width="104" height="9" rx="4" fill="${c[0]}"/><path d="M30 14l20-8h26l12 8z" fill="${c[0]}"/><rect x="52" y="9" width="14" height="5" rx="2" fill="${c[1]}"/><rect x="2" y="8" width="8" height="16" fill="${c[1]}"/><rect x="108" y="12" width="10" height="3" fill="${c[1]}"/><rect x="20" y="22" width="80" height="3" fill="${c[1]}"/><circle cx="30" cy="28" r="9" fill="#111"/><circle cx="92" cy="28" r="9" fill="#111"/><circle cx="30" cy="28" r="4" fill="#888"/><circle cx="92" cy="28" r="4" fill="#888"/></svg>`;
 const suit=c=>`<svg viewBox="0 0 24 24" width="20" aria-hidden="true"><path d="M7 5h10l5 6-3 3-2-2v11H7V12l-2 2-3-3z" fill="${c[0]}"/><rect x="7" y="14" width="10" height="3" fill="${c[1]}"/><circle cx="12" cy="3.5" r="3" fill="${c[1]}"/></svg>`;
-let U=null,G=null,tab='home',opt={m:1,ty:1,st:2,pr:0},note='';
+let U=null,G=null,tab='home',opt={m:1,ty:1,st:2,pr:0},note='',scrOpen=false,scrTab='setup',scrDrv=0,timer=0,fr=0;
 const me=()=>G.teams[G.team],eff=t=>t.car+t.up.slice(0,6).reduce((a,b)=>a+b)*.3,spons=t=>eff(t)*.25;
 const wage=d=>+((d.r-60)**2/60+.5).toFixed(1),tp=t=>Math.round((t.car-60)**2*3);
 const fmt=x=>'$'+(x>=1000?(x/1000).toFixed(2)+'B':x.toFixed(1)+'M'),cash=()=>G.unl?'∞':fmt(G.cash);
 const mk=(s,a)=>{const[n,r]=s.split(':');return{n,r:+r,inj:0,pts:0,age:a||Math.round(R(21,37)),ct:Math.ceil(R(1,4)),w:Math.round(+r+R(-8,8)),a:+R(.2,1).toFixed(2)}};
 const save=()=>localStorage['pwm_'+U]=JSON.stringify(G);
-const fix=g=>{if(g&&g.v!==3)return null;if(g){g.fac=g.fac||[0,0,0,0,0,0];g.sp=g.sp||[];g.fc=g.fc||20;g.teams.forEach(t=>{while(t.up.length<8)t.up.push(0);t.d.forEach(d=>{d.ct=d.ct||2;d.w=d.w||d.r;d.a=d.a||.5})})}return g};
+const fix=g=>{if(g&&g.v!==3)return null;if(g){g.fac=g.fac||[0,0,0,0,0,0];g.sp=g.sp||[];g.cw=g.cw||[100,100,100,100,100,100,100,100];g.fc=g.fc||20;g.teams.forEach(t=>{while(t.up.length<8)t.up.push(0);t.d.forEach(d=>{d.ct=d.ct||2;d.w=d.w||d.r;d.a=d.a||.5})})}return g};
 const rank=()=>[...G.teams].sort((a,b)=>b.pts-a.pts||eff(b)-eff(a)).indexOf(me())+1;
 const DEF=()=>({m:1,ty:1,st:Math.ceil(1+TK[G.race].w*2.2),pr:0});
 const tbl=(h,rows)=>'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
@@ -76,7 +77,7 @@ async function auth(reg){
 function out(){U=null;G=null;localStorage.removeItem('pwm_session');render()}
 
 function newGame(i){
-  G={v:3,team:i,season:2026,race:0,cash:100,unl:0,co:[],log:[],last:null,fac:[0,0,0,0,0,0],sp:[],fc:20,
+  G={v:3,team:i,season:2026,race:0,cash:100,unl:0,co:[],log:[],last:null,fac:[0,0,0,0,0,0],sp:[],fc:20,cw:[100,100,100,100,100,100,100,100],
    teams:TD.map(([n,s,c],k)=>({n,car:c,up:[0,0,0,0,0,0,0,0],pts:0,own:0,inc:0,d:[...s.split(',').map(x=>mk(x)),mk(POOL[k*2],R(19,26)|0),mk(POOL[k*2+1],R(19,26)|0)]})),
    fa:POOL.slice(22).map(x=>mk(x,R(19,30)|0))};
   save();render();
@@ -116,7 +117,7 @@ function run(o){
 }
 
 function settle(C,ev,hurt,tk,rain,sc,grid){
-  const g=G;
+  const g=G;g.cw=g.cw.map(x=>Math.max(0,x-R(3,6)));
   g.teams.forEach(t=>t.d.forEach(d=>{if(d.inj>0&&!hurt.has(d))d.inj--}));
   const ok=C.filter(c=>!c.st).sort((a,b)=>b.pace-a.pace),res=[...ok,...C.filter(c=>c.st)];
   ok.forEach((c,i)=>{c.p=PTS[i]||0});
@@ -183,10 +184,10 @@ function dv(a,v){
 const SN=['FP1','FP2','FP3','Q1','Q2','Q3','Race'];
 const dr=x=>G.teams[x.ti].d[x.k],tn=x=>G.teams[x.ti].n,nmz=x=>suit(tc(tn(x)))+' '+dr(x).n,lt=x=>Math.floor(x/60)+':'+(x%60).toFixed(3).padStart(6,'0');
 const say=(r,x,key)=>{r.log.push(`Lap ${r.lap}: ${x}`);if(key)r.ev.push(x)};
-function wkStart(){const g=G;g.wk={race:g.race,season:g.season,step:0,pg:{s:0,t:0,q:0,r:0},o:{pr:0,rs:0,ty:1,st:2},rain:Math.random()*100<g.fc,res:null,r:null,cars:g.teams.flatMap((t,ti)=>lineup(t).map(d=>({ti,k:t.d.indexOf(d)})))};save();render()}
-function cont(){tab='race';const w=G.wk;if(!w)return wkStart();if(w.step<6)return ses();if(!w.r)return raceInit();step(1)}
+function wkStart(){scrOpen=true;const g=G;g.wk={race:g.race,season:g.season,step:0,pg:{s:0,t:0,q:0,r:0},o:{pr:0,rs:0,ty:1,st:2,dw:5,gr:5,fu:70},rain:Math.random()*100<g.fc,res:null,r:null,cars:g.teams.flatMap((t,ti)=>lineup(t).map(d=>({ti,k:t.d.indexOf(d)})))};save();render()}
+function cont(){tab='race';scrOpen=true;if(!G.wk)return wkStart();render()}
 function quick(){run(DEF());G.wk=null;tab='race';save();render()}
-const sco=x=>{const w=G.wk,d=dr(x);return d.r*.4+eff(G.teams[x.ti])*.6+R(-4,4)+(x.ti===G.team?w.pg.q*.5+w.pg.s*.3:0)+(w.rain?(d.w-d.r)*.1:0)};
+const sco=x=>{const w=G.wk,d=dr(x);return d.r*.4+eff(G.teams[x.ti])*.6+R(-4,4)+(x.ti===G.team?w.pg.q*.5+w.pg.s*.3+sup():0)+(w.rain?(d.w-d.r)*.1:0)};
 function ses(){
   const g=G,w=g.wk,s=w.step,o=w.o,pool=s<4?w.cars:s==4?w.q1:w.q2;
   if(s<3){const k='stqr'[o.pr];w.pg[k]=Math.min(3,w.pg[k]+(1+g.fac[1]*.05)*R(.6,1.2)*(s==0&&o.rs?.6:1));if(s==0&&o.rs){const d=g.teams[g.team].d[2];d.r=Math.min(90,d.r+.3)}}
@@ -202,8 +203,8 @@ function raceInit(){
   w.r={lap:0,laps:L,sc:0,scn:0,rain,ev:[],log:['Lights out at '+tk.n+'!'],cars:w.grid.map((x,i)=>{
     const t=g.teams[x.ti],d=dr(x),m=x.ti===g.team,ty=rain?3:m?o.ty:(i<10&&Math.random()<.5?0:1),pl=[];
     if(m&&!rain)for(let j=1;j<=o.st;j++)pl.push({lap:Math.round(L*j/(o.st+1)),ty:[ty==2?1:2,1,0][j-1]});
-    return{ti:x.ti,k:x.k,tyre:ty,age:0,wear:0,time:i*.35,st:'',stops:0,m:1,pit:-1,plan:pl,hurt:0,
-      s:d.r*.4+eff(t)*.5+(t.up[3]-5)*tk.p*.4+(rain?(d.w-d.r)*.15:0)+(m?w.pg.r*.4+w.pg.s*.3:0)}})};
+    return{ti:x.ti,k:x.k,tyre:ty,age:0,wear:0,time:i*.35,st:'',stops:0,m:1,pit:-1,plan:pl,hurt:0,fuel:m?w.o.fu||70:70,bat:60,fm:1,ers:1,
+      s:d.r*.4+eff(t)*.5+(t.up[3]-5)*tk.p*.4+(rain?(d.w-d.r)*.15:0)+(m?w.pg.r*.4+w.pg.s*.3+sup():0)}})};
   save();render();
 }
 function lap(){
@@ -213,16 +214,18 @@ function lap(){
     const t=g.teams[c.ti],d=t.d[c.k],mine=c.ti===g.team,m=mine?c.m:1,left=r.laps-r.lap;let pit=c.pit;
     if(pit<0){const p=c.plan[0];if(mine){if(p&&r.lap>=p.lap)pit=p.ty}else if((c.wear>.85||(sc&&c.wear>.45))&&left>4)pit=rain?3:left>20?2:left>10?1:0}
     c.wear+=[.045,.03,.02,.025][c.tyre]*(.6+tk.w*1.2)*(m==2?1.3:m==0?.75:1)*(sc?.5:1)*(1-(mine?pg.t*.05:0));c.age++;
-    let x=sc?125:90-c.s*.06+[-.5,0,.5,0][c.tyre]+c.wear*.6+Math.max(0,c.wear-.8)*6+(rain?(c.tyre==3?0:5):(c.tyre==3?6:0))-(m-1)*.35+R(-.3,.3)*(rain?2:1);
-    const a=live[i-1];if(!sc&&a&&c.time-a.time<1)x+=tk.o*.35;
+    const fm=mine?c.fm:1,er0=mine?c.ers:1,e=(er0==2&&c.bat<12)?1:er0;c.fuel-=1.6*[.88,1,1.1][fm]*(m==2?1.08:m==0?.93:1)*(sc?.5:1);c.bat=Math.max(0,Math.min(100,c.bat+[10,3,-12][e]));
+    let x=sc?125:90-c.s*.06+c.fuel*.03+[.15,0,-.12][fm]+[.25,0,-.3][e]+[-.5,0,.5,0][c.tyre]+c.wear*.6+Math.max(0,c.wear-.8)*6+(rain?(c.tyre==3?0:5):(c.tyre==3?6:0))-(m-1)*.35+R(-.3,.3)*(rain?2:1);
+    const a=live[i-1];if(!sc&&a&&c.time-a.time<1)x+=tk.o*.35*(e==2?.2:1);
     if(pit>=0){x+=sc?12:21-(mine?g.fac[3]*.4:1.5)+R(0,1.2);say(r,`${d.n} pits for ${TYRE[pit]}s`);c.tyre=pit;c.wear=0;c.age=0;c.stops++;c.pit=-1;if(mine)c.plan.shift()}
     c.time+=x;
+    if(c.fuel<=0){c.st='fuel';c.xp=Math.random();say(r,`${d.n} (${t.n}) runs out of fuel`,1);return}
     if(Math.random()<(.03+(100-d.r)*.0006+d.a*.015+(rain?.03:0)-t.up[7]*.001)*(m==2?1.5:m==0?.6:1)/r.laps){
-      c.st='crash';
+      c.st='crash';c.xp=Math.random();
       if(Math.random()<.4){let n=Math.ceil(R(1,Math.random()<.2?7:4));if(mine)n=Math.max(1,n-(g.fac[2]>>1));d.inj=n;c.hurt=1;say(r,`${d.n} (${t.n}) crashes and is injured: out for ${n} race${n>1?'s':''}`,1)}
       else say(r,`${d.n} (${t.n}) crashes out`,1);
       if(Math.random()<.6)nsc=1;
-    }else if(Math.random()<(.05-(t.up[6]+t.up[7])*.002)/r.laps){c.st='mech';say(r,`${d.n} (${t.n}) retires with a mechanical failure`,1)}
+    }else if(Math.random()<(.05-(t.up[6]+t.up[7])*.002+(mine?(100-g.cw.reduce((a,b)=>a+b)/8)*.0004:0))/r.laps){c.st='mech';c.xp=Math.random();say(r,`${d.n} (${t.n}) retires with a mechanical failure`,1)}
   });
   if(!sc&&(nsc||Math.random()<.012)&&r.laps-r.lap>3){r.sc=Math.round(R(3,5));r.scn++;say(r,'Safety car deployed',1)}
   else if(sc){r.sc--;if(!r.sc)say(r,'Safety car in this lap')}
@@ -237,12 +240,51 @@ function endRace(){
 }
 function step(n){for(let i=0;i<n&&G.wk&&G.wk.r;i++)lap();save();render()}
 const box=(i,ty)=>{G.wk.r.cars[i].pit=ty;save();render()},pm=(i,v)=>{G.wk.r.cars[i].m=v;save()};
-const lastCard=l=>l?`<div class="card"><h2>${l.track} GP result${l.rain?' (wet)':''}${l.sc?', safety car':''}</h2>`+tbl(['P','Grid','Driver','Team','Result'],l.res.map((r,i)=>[r.st?'-':i+1,r.g||'-',suit(tc(r.tn))+' '+r.n+(r.sub?' (sub)':''),r.tn,r.st==='crash'?'<span class="bad">Crash</span>':r.st?'<span class="bad">Mechanical</span>':r.p+' pts']))+`<p>${l.ev.join('<br>')}</p><p>Your net this race: <b>${fmt(l.net)}</b></p></div>`:'';
+const lastCard=l=>l?`<div class="card"><h2>${l.track} GP result${l.rain?' (wet)':''}${l.sc?', safety car':''}</h2>`+tbl(['P','Grid','Driver','Team','Result'],l.res.map((r,i)=>[r.st?'-':i+1,r.g||'-',suit(tc(r.tn))+' '+r.n+(r.sub?' (sub)':''),r.tn,r.st==='crash'?'<span class="bad">Crash</span>':r.st==='fuel'?'<span class="bad">Out of fuel</span>':r.st?'<span class="bad">Mechanical</span>':r.p+' pts']))+`<p>${l.ev.join('<br>')}</p><p>Your net this race: <b>${fmt(l.net)}</b></p></div>`:'';
 const live=r=>{const g=G,L=r.cars.filter(c=>!c.st).sort((a,b)=>a.time-b.time),all=[...L,...r.cars.filter(c=>c.st)],mine=r.cars.filter(c=>c.ti===g.team);
   return `<div class="card"><h2>Lap ${r.lap}/${r.laps}${r.rain?' (wet)':''}${r.sc>0?' - SAFETY CAR':''}</h2><button onclick="step(1)">Next lap</button> <button onclick="step(5)">+5 laps</button> <button onclick="step(99)">Finish race</button></div>
   <div class="card"><h2>Pit wall</h2>`+tbl(['Driver','Pos','Tyre','Wear','Pace','Next stop','Box now'],mine.map(c=>{const i=r.cars.indexOf(c),p=c.plan[0];return[dr(c).n,c.st?'OUT':L.indexOf(c)+1,TYRE[c.tyre]+' ('+c.age+')',Math.round(c.wear*100)+'%',c.st?'-':`<select onchange="pm(${i},+this.value)">${['Conserve','Neutral','Push'].map((x,j)=>`<option value="${j}" ${c.m==j?'selected':''}>${x}</option>`).join('')}</select>`,p?'Lap '+p.lap+', '+TYRE[p.ty]:'-',c.st?'':TYRE.map((x,j)=>`<button onclick="box(${i},${j})">${c.pit==j?'✓ ':''}${x[0]}</button>`).join(' ')]}))+`</div>
   <div class="card"><h2>Timing</h2>`+tbl(['P','Driver','Team','Gap','Tyre','Stops'],all.map((c,i)=>[c.st?'-':i+1,nmz(c),tn(c),c.st?'<span class="bad">OUT</span>':i?'+'+(c.time-L[0].time).toFixed(1)+'s':'Leader',TYRE[c.tyre][0]+' '+c.age,c.stops]))+`</div>
   <div class="card"><h2>Commentary</h2>${r.log.slice(-8).reverse().join('<br>')}</div>`};
+// ---- Session screen: circuit map, menus, Next / Simulate ----
+const trkC={};
+const trk=n=>trkC[n]||(trkC[n]=(()=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;const rd=()=>(h=(h*1664525+1013904223)>>>0)/4294967296,A=[rd()*26,rd()*20,rd()*12],P=[rd()*6.28,rd()*6.28,rd()*6.28],o=[];
+  for(let i=0;i<200;i++){const t=6.2832*i/200,r=95+A[0]*Math.sin(2*t+P[0])+A[1]*Math.sin(3*t+P[1])+A[2]*Math.sin(5*t+P[2]);o.push([+(r*Math.cos(t)*1.35).toFixed(1),+(r*Math.sin(t)).toFixed(1)])}return o})());
+let CUR={l:[],L0:0,n:'',f:0};
+const dpos=c=>{const t=trk(CUR.n),p=c.st?(c.xp||0):CUR.f-(c.time-CUR.L0)/88;return t[Math.floor((((p%1)+1)%1)*t.length)]};
+function anim(f){CUR.f=f;CUR.l.forEach((c,i)=>{const[x,y]=dpos(c),e=$('d'+i),t=$('t'+i);if(e){e.setAttribute('cx',x);e.setAttribute('cy',y)}if(t){t.setAttribute('x',x);t.setAttribute('y',y-8)}})}
+const halt=()=>{clearInterval(timer);timer=0};
+function watch(){if(timer)return;let k=0;timer=setInterval(()=>{k++;anim(k/20);if(k>=40){halt();ses()}},100)}
+function play(){if(timer){halt();return render()}timer=setInterval(()=>{fr+=.1;if(fr>=1){fr=0;lap();if(!G.wk){halt();tab='race';save();return render()}save();return render()}anim(fr)},110);render()}
+function nxt(){const w=G.wk;if(w.step<6)return watch();if(!w.r)return raceInit();play()}
+function sim(){halt();const w=G.wk;if(w.step<6)return ses();if(!w.r)raceInit();tab='race';step(99)}
+const sup=()=>{const w=G.wk,k=TK[G.race];return-(Math.abs(w.o.dw-Math.round(10*(1-k.p)))+Math.abs(w.o.gr-Math.round(k.p*10)))*.4};
+const sfb=()=>{const w=G.wk,k=TK[G.race],a=Math.abs(w.o.dw-Math.round(10*(1-k.p)))+Math.abs(w.o.gr-Math.round(k.p*10));return Math.max(0,Math.min(100,Math.round(100-a*10+((a*7)%3-1)*(3-w.pg.s)*5)))};
+const cm=(i,key,v)=>{G.wk.r.cars[i][key]=v;save()};
+const repl=k=>{if(!spend(3*(me().up[k]+2)))return;G.cw[k]=100;save();render()};
+const sel=(key,arr,vals)=>`<select onchange="G.wk.o.${key}=+this.value">${arr.map((x,i)=>{const v=vals?vals[i]:i;return`<option value="${v}" ${G.wk.o[key]==v?'selected':''}>${x}</option>`}).join('')}</select>`;
+const csel=(i,key,arr,cur)=>`<select onchange="cm(${i},'${key}',+this.value)">${arr.map((x,j)=>`<option value="${j}" ${cur==j?'selected':''}>${x}</option>`).join('')}</select>`;
+const MENU={
+setup:(w)=>`<p>Downforce <input type="range" min="0" max="10" value="${w.o.dw}" oninput="G.wk.o.dw=+this.value;$('vdw').textContent=this.value;$('fb').textContent=sfb()+'%'"> <b id="vdw">${w.o.dw}</b></p><p>Gearing <input type="range" min="0" max="10" value="${w.o.gr}" oninput="G.wk.o.gr=+this.value;$('vgr').textContent=this.value;$('fb').textContent=sfb()+'%'"> <b id="vgr">${w.o.gr}</b></p><p>Start fuel ${sel('fu',['62 kg','66 kg','70 kg','74 kg','78 kg'],[62,66,70,74,78])}</p><p>Driver feedback: setup match <b id="fb">${sfb()}%</b>. <span class="m">${w.pg.s<3?'Run the Setup programme in practice for clearer feedback. ':''}Less fuel is faster but needs the lean mix to reach the flag.</span></p>`,
+driver:(w,r)=>{if(!r)return tbl(['Driver','Rating','Wet','Age','Status'],me().d.slice(0,2).map(d=>[d.n,d.r.toFixed(0),Math.round(d.w),d.age,d.inj>0?'Injured':'Fit']))+'<p class="m">Pace, fuel mix, ERS and tyres are set once the race starts.</p>';
+  return r.cars.map((c,i)=>[c,i]).filter(([c])=>c.ti===G.team).map(([c,i])=>{const b=1.6*[.88,1,1.1][c.fm]*(c.m==2?1.08:c.m==0?.93:1);
+    return `<div style="margin-bottom:10px"><b>${nmz(c)}</b> ${c.st?'<span class="bad">OUT</span>':'P'+(r.cars.filter(x=>!x.st&&x.time<c.time).length+1)}<br>`+(c.st?'':`Pace ${csel(i,'m',['Conserve','Neutral','Push'],c.m)} Fuel mix ${csel(i,'fm',['Lean','Standard','Rich'],c.fm)} ERS ${csel(i,'ers',['Harvest','Balanced','Attack'],c.ers)}<br>Fuel ${c.fuel.toFixed(1)} kg (${(c.fuel/b).toFixed(1)} laps at this rate, ${r.laps-r.lap} to go). Battery ${Math.round(c.bat)}%. ${TYRE[c.tyre]}, ${c.age} laps, wear ${Math.round(c.wear*100)}%<br>Box for ${TYRE.map((x,j)=>`<button onclick="box(${i},${j})">${c.pit==j?'✓ ':''}${x}</button>`).join(' ')} ${c.plan[0]?'<span class="m">Planned: lap '+c.plan[0].lap+', '+TYRE[c.plan[0].ty]+'</span>':''}`)+`</div>`}).join('')},
+car:()=>tbl(['Part','Level','Condition',''],UP.map((u,k)=>[u,me().up[k]+'/10',`<span class="${G.cw[k]<50?'bad':G.cw[k]>75?'good':''}">${Math.round(G.cw[k])}%</span>`,`<button onclick="repl(${k})">Replace (${fmt(3*(me().up[k]+2))})</button>`]))+'<p class="m">Parts wear a little every race. Worn parts raise the chance of a mechanical failure.</p>',
+run:(w,r)=>w.step<3?`<p>Programme ${sel('pr',['Setup','Tyre wear','Qualifying sim','Race sim'])}${w.step==0?` <label><input type="checkbox" ${w.o.rs?'checked':''} onchange="G.wk.o.rs=+this.checked"> Run reserve driver</label>`:''}</p><p class="m">Knowledge (max 3 each): setup ${w.pg.s.toFixed(1)}, tyres ${w.pg.t.toFixed(1)}, qualifying ${w.pg.q.toFixed(1)}, race ${w.pg.r.toFixed(1)}.</p>`:w.step<6?'<p>Next watches the qualifying session on the map. Simulate skips it.</p>':!r?`<p>Start tyre ${sel('ty',TYRE)} Pit stops ${sel('st',['1','2','3'],[1,2,3])}</p><p class="m">Press Next to start the race, then Next again to play it.</p>`:`<p>Lap ${r.lap}/${r.laps}. Use the Driver tab for pace, fuel, ERS and pit stops.</p>`};
+function SCR(){
+  const g=G,w=g.wk,r=w.r,k=TK[g.race],base=r?r.cars:w.cars.map((x,i)=>({...x,time:i*.9,st:''}));
+  CUR={l:base,n:k.n,f:r?fr:0,L0:r?Math.min(...base.filter(c=>!c.st).map(c=>c.time)):0};
+  const T=trk(k.n),path='M'+T.map(p=>p.join(',')).join('L')+'Z';
+  const dots=base.map((c,i)=>{const[x,y]=dpos(c),q=tc(g.teams[c.ti].n),m=c.ti===g.team;return `<circle id="d${i}" cx="${x}" cy="${y}" r="${m?6.5:5}" fill="${q[0]}" stroke="${m?'#fff':q[1]}" stroke-width="${m?2:1.2}"/><text id="t${i}" x="${x}" y="${y-8}" font-size="6.5" fill="#fff" text-anchor="middle">${dr(c).n.slice(0,3).toUpperCase()}</text>`}).join('');
+  const map=`<svg viewBox="-190 -140 380 280" width="100%" style="max-height:60vh;background:#161a22;border-radius:8px"><path d="${path}" fill="none" stroke="#3b4252" stroke-width="12" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="#6b7488" stroke-width="1" stroke-dasharray="3 3"/><circle cx="${T[0][0]}" cy="${T[0][1]}" r="3" fill="#fff"/>${dots}<text x="-185" y="-128" font-size="9" fill="#8c94a6">${k.n} Grand Prix (schematic)</text></svg>`;
+  const L=r?r.cars.filter(c=>!c.st).sort((a,b)=>a.time-b.time):[],all=r?[...L,...r.cars.filter(c=>c.st)]:[];
+  const side=r?tbl(['P','Driver','Gap','Tyre'],all.map((c,i)=>[c.st?'-':i+1,nmz(c),c.st?'<span class="bad">OUT</span>':i?'+'+(c.time-L[0].time).toFixed(1):'Leader',TYRE[c.tyre][0]+' '+c.age]))+'<h2>Commentary</h2>'+r.log.slice(-5).reverse().join('<br>'):w.step==6?'<h2>Starting grid</h2>'+tbl(['P','Driver','Team'],w.grid.map((x,i)=>[i+1,nmz(x),tn(x)])):w.res?'<h2>'+w.res.t+' results</h2>'+tbl(['P','Driver','Team','Time',''],w.res.rows.slice(0,12)):'<p class="m">No session run yet.</p>';
+  const TB={setup:'Setup',driver:'Driver',car:'Car parts',run:'Run'};
+  const menu=`<div class="card"><p>${Object.keys(TB).map(x=>`<button class="${x==scrTab?'on':''}" onclick="scrTab='${x}';render()">${TB[x]}</button>`).join(' ')}</p>${MENU[scrTab](w,r)}</div>`;
+  const top=`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:var(--c);border-bottom:3px solid var(--a)"><b>${k.n} GP</b><span>${r?'Lap '+r.lap+'/'+r.laps+(r.sc>0?' - SAFETY CAR':''):SN[Math.min(w.step,6)]}</span><span>${(r?r.rain:w.rain)?'Wet':'Dry'} (forecast ${g.fc}%)</span><span style="margin-left:auto">${cash()}</span><button onclick="halt();scrOpen=false;render()">Exit</button></div>`;
+  const lbl=!r?(w.step<6?'Next: '+SN[w.step]:'Start race'):timer?'Pause':'Next';
+  return `<div class="ov">${top}<div class="sg"><div>${map}${menu}</div><div class="card">${side}</div></div><div class="cn"><button onclick="sim()">Simulate</button><button class="on" onclick="nxt()">${lbl} &#9654;</button></div></div>`;
+}
 const TABS={
 home:()=>{const t=me(),inj=t.d.filter(d=>d.inj>0);
   return `<div class="card"><h2>${car(tc(t.n),140)} ${t.n}</h2><p>Car rating <b>${eff(t).toFixed(1)}</b>. Constructors points <b>${t.pts}</b>. Sponsors pay ${fmt(spons(t))} per race.</p><p>${inj.length?inj.map(d=>`<span class="bad">${d.n} is injured: ${d.inj} race(s) out</span>`).join('<br>'):'<span class="good">Whole squad is fit.</span>'}</p></div>
@@ -251,7 +293,7 @@ race:()=>{const g=G;if(g.wk&&(g.wk.race!==g.race||g.wk.season!==g.season))g.wk=n
   const w=g.wk,k=TK[g.race],lv=x=>x>.65?'High':x>.4?'Medium':'Low',info=`<p class="m">Overtaking: ${k.o>.65?'Hard':k.o>.4?'Medium':'Easy'}. Tyre wear: ${lv(k.w)}. Power sensitivity: ${lv(k.p)}. Rain forecast: ${g.fc}%.</p>`;
   if(!w)return `<div class="card"><h2>${k.n} Grand Prix</h2>${info}<button onclick="wkStart()">Start race weekend</button> <button onclick="quick()">Quick sim</button></div>`+lastCard(g.last);
   const se=(key,arr,b=0)=>`<select onchange="G.wk.o.${key}=+this.value">${arr.map((x,i)=>`<option value="${i+b}" ${w.o[key]==i+b?'selected':''}>${x}</option>`).join('')}</select>`;
-  const bar=`<div class="card"><h2>${k.n} Grand Prix</h2>${info}<p>${SN.map((x,i)=>`<button class="${i==w.step?'on':''}" disabled>${i<w.step?'✓ ':''}${x}</button>`).join(' ')}</p></div>`;
+  const bar=`<div class="card"><h2>${k.n} Grand Prix</h2>${info}<p><button onclick="scrOpen=true;render()">Open session screen</button></p><p>${SN.map((x,i)=>`<button class="${i==w.step?'on':''}" disabled>${i<w.step?'✓ ':''}${x}</button>`).join(' ')}</p></div>`;
   let pan;
   if(w.step<3)pan=`<div class="card"><h2>Practice ${w.step+1}</h2><p>Programme ${se('pr',['Setup','Tyre wear','Qualifying sim','Race sim'])}${w.step==0?` <label><input type="checkbox" ${w.o.rs?'checked':''} onchange="G.wk.o.rs=+this.checked"> Run reserve driver</label>`:''} <button onclick="ses()">Run FP${w.step+1}</button></p><p class="m">Knowledge gained (max 3 each): setup ${w.pg.s.toFixed(1)}, tyres ${w.pg.t.toFixed(1)}, qualifying ${w.pg.q.toFixed(1)}, race ${w.pg.r.toFixed(1)}.</p></div>`;
   else if(w.step<6)pan=`<div class="card"><h2>Qualifying</h2><button onclick="ses()">Run Q${w.step-2}</button></div>`;
@@ -275,7 +317,7 @@ dev:()=>`<div class="card"><h2>Dev tools</h2>`+[['cash','Add $10B'],['unl','Unli
 const NAMES={home:'Home',race:'Race weekend',cal:'Calendar',rnd:'Car',drivers:'Drivers',fin:'Finance',hq:'HQ',market:'Transfers &amp; market',stand:'Standings',dev:'Dev'};
 
 function render(){
-  const A=$('app');document.documentElement.style.setProperty('--a',U&&G?tc(me().n)[2]:'#e10600');
+  const A=$('app');if(U&&G&&scrOpen&&G.wk&&G.wk.race===G.race&&G.wk.season===G.season){A.innerHTML=SCR();return}document.documentElement.style.setProperty('--a',U&&G?tc(me().n)[2]:'#e10600');
   if(!U){A.innerHTML=`<main><div class="card" style="max-width:340px;margin:60px auto"><h2>Pit Wall Manager</h2><p class="m">An unofficial fan-made F1 management game. Accounts and saves live in this browser.</p><input id="u" placeholder="Username" autocomplete="username"><br><br><input id="p" type="password" placeholder="Password" autocomplete="current-password"><br><br><button onclick="auth(0)">Log in</button> <button onclick="auth(1)">Register</button><p class="bad">${note}</p></div></main>`;note='';return}
   if(!G){A.innerHTML=`<main><div class="card"><h2>Choose your team</h2>`+tbl(['Team','Car','Power unit','Drivers',''],TD.map(([n,s,c,pu],i)=>[car(COL[i])+' '+n,c,pu,s.replace(/:\d+/g,'').replace(',',' / '),`<button onclick="newGame(${i})">Manage</button>`]))+`</div></main>`;return}
   if(tab==='dev'&&U!=='dev')tab='home';if(G.wk&&(G.wk.race!==G.race||G.wk.season!==G.season))G.wk=null;
