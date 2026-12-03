@@ -8,7 +8,9 @@ body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var
 header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:var(--c);border-bottom:3px solid var(--a)}
 h1{font-size:18px;margin:0 auto 0 0;letter-spacing:.5px}
 h2{margin:0 0 10px;font-size:16px}
-nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px}
+nav{display:flex;flex-direction:column;gap:4px;padding:12px}nav button{text-align:left}
+.app{display:grid;grid-template-columns:180px minmax(0,1fr)}.app main{margin:0;max-width:none}
+@media(max-width:760px){.app{display:block}nav{flex-direction:row;flex-wrap:wrap}}
 button,select,input{font:inherit;padding:6px 10px;border-radius:6px;border:1px solid #343b4a;background:#262c38;color:var(--t)}
 button{cursor:pointer}
 button:hover,button:focus-visible{border-color:var(--a);outline:none}
@@ -32,18 +34,18 @@ for(let i=0;i<b.length;i+=64){const w=[];for(let j=0;j<64;j++)w[j]=j<16?b[i+j*4]
 let[a,B,c,d,e,f,g,k]=h;for(let j=0;j<64;j++){const t1=k+(r(e,6)^r(e,11)^r(e,25))+(e&f^~e&g)+K[j]+w[j]|0,t2=(r(a,2)^r(a,13)^r(a,22))+(a&B^a&c^B&c)|0;k=g;g=f;f=e;e=d+t1|0;d=c;c=B;B=a;a=t1+t2|0}
 [a,B,c,d,e,f,g,k].forEach((v,j)=>h[j]=h[j]+v|0)}return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')};
 const sha=async t=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('f1m:'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return sha256('f1m:'+t)}};
-const TK="Bahrain:5:6:6,Saudi Arabia:4:3:8,Australia:6:4:5,Japan:7:6:5,China:5:5:6,Miami:5:5:6,Imola:8:4:4,Monaco:9:2:2,Canada:5:4:7,Spain:6:7:5,Austria:4:4:7,Britain:5:7:6,Hungary:8:6:3,Belgium:3:6:8,Netherlands:7:6:4,Monza:3:3:9,Azerbaijan:3:4:8,Singapore:8:5:3,Austin:5:6:6,Mexico:5:4:7,Brazil:5:5:6,Las Vegas:3:3:9,Qatar:6:8:5,Abu Dhabi:5:4:6".split(',').map(x=>{const[n,o,w,p]=x.split(':');return{n,o:+o/10,w:+w/10,p:+p/10}}),TR=TK.map(x=>x.n);
-const PTS=[25,18,15,12,10,8,6,4,2,1],PRIZE=[60,50,42,36,30,25,20,16,12,10];
+const TK="Australia:6:4:5,China:5:5:6,Japan:7:6:5,Miami:5:5:6,Canada:5:4:7,Monaco:9:2:2,Barcelona:6:7:5,Austria:4:4:7,Britain:5:7:6,Belgium:3:6:8,Hungary:8:6:3,Netherlands:7:6:4,Italy:3:3:9,Madrid:6:4:5,Azerbaijan:3:4:8,Bahrain (Sepang):5:6:6,Singapore:8:5:3,USA:5:6:6,Mexico:5:4:7,Brazil:5:5:6,Las Vegas:3:3:9,Qatar:6:8:5,Abu Dhabi:5:4:6".split(',').map(x=>{const[n,o,w,p]=x.split(':');return{n,o:+o/10,w:+w/10,p:+p/10}}),TR=TK.map(x=>x.n);
+const PTS=[25,18,15,12,10,8,6,4,2,1],PRIZE=[60,50,42,36,30,25,20,16,12,10,8];
 const CO=[["Apple",6000],["Amazon",5000],["Tesla",4000],["Nike",2500],["Coca-Cola",2000],["Rolex",1500],["LEGO",1200],["Ferrero",900]];
 const UP=["Front wing","Rear wing","Floor","Engine","Gearbox","Suspension","Cooling","Brakes"],ROLE=['Race 1','Race 2','Reserve','Test'];
 const FAC=["Wind tunnel","Simulator","Medical centre","Pit crew","Academy","Marketing"],FMAX=8;
 const FX=["Cheaper R&amp;D","Faster reserve and test growth","Shorter injuries","Quicker pit stops","Better scouted prospects","More sponsor income and slots"];
 const SP=[["Nova Fuel",4,10],["Kestrel Bank",6,8],["Volta Tyres",8,6],["Apex Watches",10,5],["Orion Telecom",13,3],["Zenith Air",17,2]];
 const TYRE=['Soft','Medium','Hard','Wet'],NM=['Rossi','Keller','Mori','Duarte','Novak','Lindqvist','Okafor','Tran'];
-const TD=[["Red Bull","Verstappen:98,Perez:84",96],["Ferrari","Leclerc:93,Sainz:91",94],["McLaren","Norris:94,Piastri:90",95],["Mercedes","Hamilton:94,Russell:91",92],["Aston Martin","Alonso:91,Stroll:80",85],["Alpine","Gasly:85,Ocon:84",78],["Williams","Albon:85,Sargeant:72",76],["RB","Tsunoda:83,Ricciardo:83",77],["Haas","Magnussen:80,Hulkenberg:84",74],["Sauber","Bottas:82,Zhou:79",72]];
-const POOL="Lawson:78,Bearman:76,Colapinto:75,Doohan:72,Antonelli:74,Hadjar:71,Bortoleto:73,Vandoorne:77,Drugovich:74,Pourchaire:70,Fittipaldi:68,Hughes:66,Browning:65,Iwasa:68,Maloney:64,Crawford:66,Verschoor:67,Dunne:65,Mansell:62,Sato:66,Vesti:69,Cordeel:63,Villeneuve:64,Rasmussen:63".split(',');
+const TD=[["Mercedes","Russell:94,Antonelli:91",98,"Mercedes"],["Ferrari","Leclerc:92,Hamilton:91",94,"Ferrari"],["Red Bull","Verstappen:98,Hadjar:82",92,"Red Bull Ford"],["McLaren","Norris:94,Piastri:90",91,"Mercedes"],["Racing Bulls","Lawson:80,Lindblad:76",80,"Red Bull Ford"],["Alpine","Gasly:85,Colapinto:80",78,"Mercedes"],["Haas","Ocon:83,Bearman:83",74,"Ferrari"],["Audi","Hulkenberg:82,Bortoleto:80",72,"Audi"],["Williams","Albon:84,Sainz:86",71,"Mercedes"],["Aston Martin","Alonso:87,Stroll:77",70,"Honda"],["Cadillac","Perez:79,Bottas:78",66,"Ferrari"]];
+const POOL="Herta:76,O'Ward:77,Iwasa:72,Beganovic:70,Camara:71,Doohan:72,Drugovich:75,Vesti:73,Pourchaire:70,Fittipaldi:68,Browning:66,Maloney:65,Crawford:67,Verschoor:68,Dunne:66,Mansell:62,Sato:67,Tsolov:69,Fornaroli:70,Hughes:65,Eastwood:64,Pagenaud:63,Aron:66,Stenshoel:65,Villeneuve:64,Rasmussen:63".split(',');
 // Team colours: [livery base, stripe, UI accent]. Liveries and suits are simple original drawings in these colours.
-const COL=[["#1e2f6f","#f5c400","#e10600"],["#dc0000","#ffffff","#dc0000"],["#ff8000","#1a1a1a","#ff8000"],["#1a1a1a","#00d2be","#00d2be"],["#00594f","#cedc00","#229971"],["#0090ff","#ff87bc","#0090ff"],["#005aff","#ffffff","#64c4ff"],["#e8ecf4","#2b4fd8","#6692ff"],["#e8e8e8","#e10600","#e10600"],["#52e252","#111111","#52e252"]];
+const COL=[["#1a1a1a","#00d2be","#00d2be"],["#dc0000","#ffffff","#dc0000"],["#1e2f6f","#f5c400","#e10600"],["#ff8000","#1a1a1a","#ff8000"],["#e8ecf4","#2b4fd8","#6692ff"],["#0090ff","#ff87bc","#0090ff"],["#e8e8e8","#e10600","#e10600"],["#8d9399","#e10600","#e10600"],["#005aff","#ffffff","#64c4ff"],["#00594f","#cedc00","#229971"],["#1a1a1a","#c0c4c8","#c0c4c8"]];
 const tc=n=>COL[TD.findIndex(x=>x[0]===n)]||COL[1];
 const car=(c,w=96)=>`<svg viewBox="0 0 120 40" width="${w}" aria-hidden="true"><rect x="8" y="14" width="104" height="9" rx="4" fill="${c[0]}"/><path d="M30 14l20-8h26l12 8z" fill="${c[0]}"/><rect x="52" y="9" width="14" height="5" rx="2" fill="${c[1]}"/><rect x="2" y="8" width="8" height="16" fill="${c[1]}"/><rect x="108" y="12" width="10" height="3" fill="${c[1]}"/><rect x="20" y="22" width="80" height="3" fill="${c[1]}"/><circle cx="30" cy="28" r="9" fill="#111"/><circle cx="92" cy="28" r="9" fill="#111"/><circle cx="30" cy="28" r="4" fill="#888"/><circle cx="92" cy="28" r="4" fill="#888"/></svg>`;
 const suit=c=>`<svg viewBox="0 0 24 24" width="20" aria-hidden="true"><path d="M7 5h10l5 6-3 3-2-2v11H7V12l-2 2-3-3z" fill="${c[0]}"/><rect x="7" y="14" width="10" height="3" fill="${c[1]}"/><circle cx="12" cy="3.5" r="3" fill="${c[1]}"/></svg>`;
@@ -53,7 +55,7 @@ const wage=d=>+((d.r-60)**2/60+.5).toFixed(1),tp=t=>Math.round((t.car-60)**2*3);
 const fmt=x=>'$'+(x>=1000?(x/1000).toFixed(2)+'B':x.toFixed(1)+'M'),cash=()=>G.unl?'∞':fmt(G.cash);
 const mk=(s,a)=>{const[n,r]=s.split(':');return{n,r:+r,inj:0,pts:0,age:a||Math.round(R(21,37)),ct:Math.ceil(R(1,4)),w:Math.round(+r+R(-8,8)),a:+R(.2,1).toFixed(2)}};
 const save=()=>localStorage['pwm_'+U]=JSON.stringify(G);
-const fix=g=>{if(g){g.fac=g.fac||[0,0,0,0,0,0];g.sp=g.sp||[];g.fc=g.fc||20;g.teams.forEach(t=>{while(t.up.length<8)t.up.push(0);t.d.forEach(d=>{d.ct=d.ct||2;d.w=d.w||d.r;d.a=d.a||.5})})}return g};
+const fix=g=>{if(g&&g.v!==3)return null;if(g){g.fac=g.fac||[0,0,0,0,0,0];g.sp=g.sp||[];g.fc=g.fc||20;g.teams.forEach(t=>{while(t.up.length<8)t.up.push(0);t.d.forEach(d=>{d.ct=d.ct||2;d.w=d.w||d.r;d.a=d.a||.5})})}return g};
 const rank=()=>[...G.teams].sort((a,b)=>b.pts-a.pts||eff(b)-eff(a)).indexOf(me())+1;
 const DEF=()=>({m:1,ty:1,st:Math.ceil(1+TK[G.race].w*2.2),pr:0});
 const tbl=(h,rows)=>'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
@@ -74,9 +76,9 @@ async function auth(reg){
 function out(){U=null;G=null;localStorage.removeItem('pwm_session');render()}
 
 function newGame(i){
-  G={team:i,season:2024,race:0,cash:100,unl:0,co:[],log:[],last:null,fac:[0,0,0,0,0,0],sp:[],fc:20,
+  G={v:3,team:i,season:2026,race:0,cash:100,unl:0,co:[],log:[],last:null,fac:[0,0,0,0,0,0],sp:[],fc:20,
    teams:TD.map(([n,s,c],k)=>({n,car:c,up:[0,0,0,0,0,0,0,0],pts:0,own:0,inc:0,d:[...s.split(',').map(x=>mk(x)),mk(POOL[k*2],R(19,26)|0),mk(POOL[k*2+1],R(19,26)|0)]})),
-   fa:POOL.slice(20).map(x=>mk(x,R(19,30)|0))};
+   fa:POOL.slice(22).map(x=>mk(x,R(19,30)|0))};
   save();render();
 }
 
@@ -129,7 +131,8 @@ function settle(C,ev,hurt,tk,rain,sc,grid){
   const pas=g.teams.reduce((x,y)=>x+(y.own?y.inc*.25:0),0)+g.co.reduce((x,i)=>x+CO[i][1]*.012,0);
   const net=t.inc+spI-cost+pas;g.cash+=net;
   if(g.race===TR.length-1)t.d.forEach(d=>{if(d.ct<=1)ev.push(d.n+"'s contract ends this season")});
-  g.last={track:tk.n,rain,sc,net,ev,grid,res:res.map(c=>({n:c.d.n,tn:c.t.n,st:c.st,p:c.p,sub:c.sub,g:c.g+1}))};
+  (g.hist=g.hist||[]).push({s:g.season,t:tk.n,w:res[0]?res[0].d.n:'-',tm:res[0]?res[0].t.n:''});g.hist=g.hist.slice(-120);
+  g.last={track:tk.n,rain,sc,net,fin:{inc:t.inc,sp:spI,cost,pas},ev,grid,res:res.map(c=>({n:c.d.n,tn:c.t.n,st:c.st,p:c.p,sub:c.sub,g:c.g+1}))};
   g.fc=Math.round(R(0,60));
   note_(`${tk.n} GP: ${ev.length?ev.join('; '):'clean race'}`);
   g.race++;if(g.race>=TR.length)endSeason();
@@ -181,6 +184,7 @@ const SN=['FP1','FP2','FP3','Q1','Q2','Q3','Race'];
 const dr=x=>G.teams[x.ti].d[x.k],tn=x=>G.teams[x.ti].n,nmz=x=>suit(tc(tn(x)))+' '+dr(x).n,lt=x=>Math.floor(x/60)+':'+(x%60).toFixed(3).padStart(6,'0');
 const say=(r,x,key)=>{r.log.push(`Lap ${r.lap}: ${x}`);if(key)r.ev.push(x)};
 function wkStart(){const g=G;g.wk={race:g.race,season:g.season,step:0,pg:{s:0,t:0,q:0,r:0},o:{pr:0,rs:0,ty:1,st:2},rain:Math.random()*100<g.fc,res:null,r:null,cars:g.teams.flatMap((t,ti)=>lineup(t).map(d=>({ti,k:t.d.indexOf(d)})))};save();render()}
+function cont(){tab='race';const w=G.wk;if(!w)return wkStart();if(w.step<6)return ses();if(!w.r)return raceInit();step(1)}
 function quick(){run(DEF());G.wk=null;tab='race';save();render()}
 const sco=x=>{const w=G.wk,d=dr(x);return d.r*.4+eff(G.teams[x.ti])*.6+R(-4,4)+(x.ti===G.team?w.pg.q*.5+w.pg.s*.3:0)+(w.rain?(d.w-d.r)*.1:0)};
 function ses(){
@@ -254,6 +258,8 @@ race:()=>{const g=G;if(g.wk&&(g.wk.race!==g.race||g.wk.season!==g.season))g.wk=n
   else if(!w.r)pan=`<div class="card"><h2>Race strategy</h2><p>Start tyre ${se('ty',TYRE)} Pit stops ${se('st',['1','2','3'],1)} <button onclick="raceInit()">Start race</button></p></div><div class="card"><h2>Starting grid</h2>`+tbl(['P','Driver','Team'],w.grid.map((x,i)=>[i+1,nmz(x),tn(x)]))+`</div>`;
   else pan=live(w.r);
   return bar+pan+(w.res&&!w.r?`<div class="card"><h2>${w.res.t} results</h2>`+tbl(['P','Driver','Team','Time',''],w.res.rows)+`</div>`:'')},
+cal:()=>{const lv=x=>x>.65?'High':x>.4?'Medium':'Low';return `<div class="card"><h2>${G.season} calendar</h2>`+tbl(['Rd','Grand Prix','Overtaking','Tyre wear','Power','Result'],TK.map((k,i)=>{const h=(G.hist||[]).find(x=>x.s===G.season&&x.t===k.n);return[i+1,k.n,k.o>.65?'Hard':k.o>.4?'Medium':'Easy',lv(k.w),lv(k.p),h?'Won by '+h.w+' ('+h.tm+')':i==G.race?'<b>Next</b>':'']}))+`</div>`},
+fin:()=>{const f=G.last&&G.last.fin;return `<div class="card"><h2>Finance</h2><p>Cash <b>${cash()}</b></p>`+(f?tbl(['Last race','Amount'],[['Team income (sponsors and points)',fmt(f.inc)],['Sponsor deals',fmt(f.sp)],['Owned teams and companies',fmt(f.pas)],['Running costs (wages and buildings)','-'+fmt(f.cost)],['<b>Net</b>','<b>'+fmt(G.last.net)+'</b>']]):'<p class="m">Complete a race to see your income breakdown.</p>')+`</div><div class="card"><h2>Season prize money</h2>`+tbl(['Constructors position','Prize'],PRIZE.map((x,i)=>['P'+(i+1),fmt(x)]))+`</div>`},
 drivers:()=>{const t=me();
   return `<div class="card"><h2>Your drivers</h2>`+tbl(['Role','Driver','Rating','Wet','Age','Contract','Wage / race','Status',''],t.d.map((d,i)=>[ROLE[i],suit(tc(t.n))+' '+d.n,d.r.toFixed(0),Math.round(d.w),d.age,d.ct+'y',fmt(wage(d)),d.inj>0?`<span class="bad">Injured (${d.inj})</span>`:'Fit',`<button onclick="renew(${i})">Renew +2y (${fmt(wage(d)*6)})</button>`]))+`<p class="m">Injured race drivers are replaced by the reserve, then the test driver. The test driver also speeds up car development every race. Drivers with expired contracts leave at season end.</p></div>
   <div class="card"><h2>Free agents</h2><p><button onclick="scout()">Scout a young talent (${fmt(5)})</button></p>`+tbl(['Driver','Rating','Potential','Age','Fee','Sign as'],G.fa.map((d,i)=>[d.n,d.r.toFixed(0),d.pot||'-',d.age,fmt(wage(d)*8),ROLE.map((r,s)=>`<button onclick="sign(${i},${s})">${r}</button>`).join(' ')]))+`</div>`},
@@ -266,17 +272,17 @@ stand:()=>{const ts=[...G.teams].sort((a,b)=>b.pts-a.pts),ds=G.teams.flatMap(t=>
   return `<div class="card"><h2>Constructors</h2>`+tbl(['#','Team','Pts'],ts.map((t,i)=>[i+1,car(tc(t.n),48)+' '+t.n+(t.own?' (owned)':''),t.pts]))+`</div><div class="card"><h2>Drivers</h2>`+tbl(['#','Driver','Team','Pts'],ds.map((d,i)=>[i+1,...d]))+`</div>`},
 dev:()=>`<div class="card"><h2>Dev tools</h2>`+[['cash','Add $10B'],['unl','Unlimited budget: '+(G.unl?'on':'off')],['heal','Heal everyone'],['hurt','Injure my race drivers'],['car','+5 car rating'],['fac','Max HQ buildings'],['race','Skip race'],['season','Skip season']].map(([a,l])=>`<button onclick="dv('${a}')">${l}</button>`).join(' ')+`<p>Take over team <select onchange="dv('team',+this.value)">${G.teams.map((t,i)=>`<option value="${i}" ${i===G.team?'selected':''}>${t.n}</option>`).join('')}</select></p></div>`
 };
-const NAMES={home:'Home',race:'Race',drivers:'Drivers',rnd:'R&amp;D',hq:'HQ',market:'Market',stand:'Standings',dev:'Dev'};
+const NAMES={home:'Home',race:'Race weekend',cal:'Calendar',rnd:'Car',drivers:'Drivers',fin:'Finance',hq:'HQ',market:'Transfers &amp; market',stand:'Standings',dev:'Dev'};
 
 function render(){
   const A=$('app');document.documentElement.style.setProperty('--a',U&&G?tc(me().n)[2]:'#e10600');
   if(!U){A.innerHTML=`<main><div class="card" style="max-width:340px;margin:60px auto"><h2>Pit Wall Manager</h2><p class="m">An unofficial fan-made F1 management game. Accounts and saves live in this browser.</p><input id="u" placeholder="Username" autocomplete="username"><br><br><input id="p" type="password" placeholder="Password" autocomplete="current-password"><br><br><button onclick="auth(0)">Log in</button> <button onclick="auth(1)">Register</button><p class="bad">${note}</p></div></main>`;note='';return}
-  if(!G){A.innerHTML=`<main><div class="card"><h2>Choose your team</h2>`+tbl(['Team','Car','Drivers',''],TD.map(([n,s,c],i)=>[car(COL[i])+' '+n,c,s.replace(/:\d+/g,'').replace(',',' / '),`<button onclick="newGame(${i})">Manage</button>`]))+`</div></main>`;return}
-  if(tab==='dev'&&U!=='dev')tab='home';
-  const tabs=Object.keys(NAMES).filter(k=>k!=='dev'||U==='dev');
-  A.innerHTML=`<header><h1>Pit Wall Manager</h1>${car(tc(me().n))}<span>${me().n}, season ${G.season}, race ${G.race+1}/24</span><b>${cash()}</b><span class="m">${U}</span><button onclick="out()">Log out</button></header>
-  <nav>${tabs.map(k=>`<button class="${k===tab?'on':''}" onclick="go('${k}')">${NAMES[k]}</button>`).join('')}</nav>
-  <main>${note?`<p class="bad">${note}</p>`:''}${TABS[tab]()}<p class="m">Unofficial fan project, not affiliated with Formula 1, the FIA or any team. Names are used for identification only.</p></main>`;
+  if(!G){A.innerHTML=`<main><div class="card"><h2>Choose your team</h2>`+tbl(['Team','Car','Power unit','Drivers',''],TD.map(([n,s,c,pu],i)=>[car(COL[i])+' '+n,c,pu,s.replace(/:\d+/g,'').replace(',',' / '),`<button onclick="newGame(${i})">Manage</button>`]))+`</div></main>`;return}
+  if(tab==='dev'&&U!=='dev')tab='home';if(G.wk&&(G.wk.race!==G.race||G.wk.season!==G.season))G.wk=null;
+  const cl=!G.wk?'Race weekend':G.wk.step<6?SN[G.wk.step]:!G.wk.r?'Start race':'Next lap';const tabs=Object.keys(NAMES).filter(k=>k!=='dev'||U==='dev');
+  A.innerHTML=`<header><h1>Pit Wall Manager</h1>${car(tc(me().n))}<span>${me().n}, season ${G.season}, race ${G.race+1}/${TR.length}</span><b>${cash()}</b><span class="m">${U}</span><button class="on" onclick="cont()">&#9654; ${cl}</button> <button onclick="out()">Log out</button></header>
+  <div class="app"><nav>${tabs.map(k=>`<button class="${k===tab?'on':''}" onclick="go('${k}')">${NAMES[k]}</button>`).join('')}</nav>
+  <main>${note?`<p class="bad">${note}</p>`:''}${TABS[tab]()}<p class="m">Unofficial fan project, not affiliated with Formula 1, the FIA or any team. Names are used for identification only.</p></main></div>`;
   note='';
 }
 (()=>{const s=localStorage.pwm_session;if(s&&s!=='dev'){U=s;G=fix(JSON.parse(localStorage['pwm_'+s]||'null'))}render()})();
